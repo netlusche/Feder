@@ -6,7 +6,7 @@
 
 <p align="center">
   <b>Calm writing in Markdown.</b><br>
-  Live preview, focus mode, Hemingway mode and export to Word, LibreOffice, PDF and HTML,<br>
+  Live preview, Mermaid diagrams, focus mode, Hemingway mode and export to Word, LibreOffice, PDF and HTML,<br>
   in a native GNOME app. No AUR, no LaTeX, English and German.
 </p>
 
@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.1.0" src="https://img.shields.io/badge/Version-1.1.0-2ec27e">
+  <img alt="Version 1.2.0" src="https://img.shields.io/badge/Version-1.2.0-2ec27e">
   <img alt="License MIT" src="https://img.shields.io/badge/License-MIT-3584e4">
   <img alt="Linux" src="https://img.shields.io/badge/Platform-Linux-555?logo=linux&logoColor=white">
   <img alt="GTK 4" src="https://img.shields.io/badge/GTK-4-4a86cf?logo=gtk&logoColor=white">
@@ -60,7 +60,7 @@ At the bottom left, in three groups, every button with a tooltip showing its sho
 |---|---|
 | **Text** | Bold, italic, strikethrough |
 | **Structure** | Heading 1 to 3, bulleted list, numbered list, task list `- [ ]`, quote |
-| **Insert** | Link, image (file chooser with relative path), table (ready-made scaffold), code block |
+| **Insert** | Link, image (file chooser with relative path), table (ready-made scaffold), code block, Mermaid diagram |
 
 - Lists and quotes apply to **all selected lines** and can be removed by clicking again. One click turns a bulleted list into a numbered one.
 - The bar hides itself in **focus mode** and in preview-only view.
@@ -73,6 +73,22 @@ At the bottom left, in three groups, every button with a tooltip showing its sho
 - Scrolls in sync with the editor
 - Tables, footnotes, code blocks with syntax colors, quotes and **images from the document folder**
 - Links open in your browser, footnotes jump within the preview
+
+### 📊 Diagrams with Mermaid
+- Code blocks with the language `mermaid` become **real diagrams** in the preview: flowcharts, sequence, class, state and Gantt diagrams, pie charts, mind maps, timelines and [everything else Mermaid knows](https://mermaid.js.org/intro/)
+- **Works offline**: Mermaid comes with Feder, nothing is loaded from the internet
+- The diagram button (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>) inserts a small example, or turns the selected text into a diagram block
+- **Calm while typing**: while a diagram is incomplete, the last working version stays visible, faded, with the error message below
+- Light and dark mode get their own colors, pie charts use the GNOME palette
+- **All exports include the diagrams**: HTML and PDF as sharp vector graphics, Word and ODT as images
+
+```mermaid
+flowchart LR
+    A[Idea] --> B{Worth it?}
+    B -->|Yes| C[Write]
+    B -->|No| D[Coffee]
+    D --> B
+```
 
 ### 🎯 Focus mode
 - Only the **sentence you are writing** stays bright, the rest steps back
@@ -88,10 +104,10 @@ At the bottom left, in three groups, every button with a tooltip showing its sho
 | Format | Via | Notes |
 |---|---|---|
 | **Markdown** (`.md`) | direct | your original, UTF-8 |
-| **HTML** (`.html`) | pandoc | standalone page with embedded style |
-| **Word** (`.docx`) | pandoc | headings, tables, images, footnotes |
+| **HTML** (`.html`) | pandoc | standalone page with embedded style, diagrams as SVG |
+| **Word** (`.docx`) | pandoc | headings, tables, images, footnotes, diagrams as images |
 | **LibreOffice** (`.odt`) | pandoc | like Word, in the open format |
-| **PDF** (`.pdf`) | WebKit | A4, looks like the preview, **no LaTeX needed** |
+| **PDF** (`.pdf`) | WebKit | A4, looks like the preview, diagrams as vector graphics, **no LaTeX needed** |
 
 After every export you can open the file straight from the notification.
 
@@ -114,6 +130,8 @@ After every export you can open the file straight from the notification.
 | <img src="docs/screenshots/en/editor-dark.png" alt="Dark mode" width="420"> | <img src="docs/screenshots/en/focus-dark.png" alt="Focus mode" width="420"> |
 | **Tables, code and images** | **PDF export** |
 | <img src="docs/screenshots/en/preview-light.png" alt="Preview with table, code and image" width="420"> | <img src="docs/screenshots/en/pdf-export.png" alt="Exported PDF" width="300"> |
+| **Mermaid diagrams** | **Diagrams in dark mode** |
+| <img src="docs/screenshots/en/diagrams-light.png" alt="Flowchart and pie chart in the preview" width="420"> | <img src="docs/screenshots/en/diagrams-dark.png" alt="Diagrams in dark mode" width="420"> |
 
 ## Requirements
 
@@ -121,7 +139,7 @@ After every export you can open the file straight from the notification.
 |---|---|
 | **System** | A current Linux distribution with libadwaita 1.4 or newer, for example Arch/Manjaro, Debian 13, Ubuntu 24.04, Linux Mint 22 or Fedora 40 and newer. Built for GNOME, works on other desktops too. |
 | **Packages** | Python GObject bindings, GTK 4, libadwaita, GtkSourceView 5, WebKitGTK 6.0 |
-| **For export** | pandoc (HTML, Word, ODT and the preview). PDF only needs WebKit. |
+| **For export** | pandoc (HTML, Word, ODT and the preview). PDF only needs WebKit. Mermaid is included, no Node.js or browser needed. |
 
 Everything comes from your distribution’s official repositories. Without pandoc Feder still runs: the preview then uses `python-markdown` (if installed) and Word/ODT export is disabled.
 
@@ -212,6 +230,7 @@ Feder speaks **English and German** and follows your system language: German if 
 | Insert link | <kbd>Ctrl</kbd>+<kbd>K</kbd> |
 | Insert image / table | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>I</kbd> / <kbd>T</kbd> |
 | Code block | <kbd>Ctrl</kbd>+<kbd>Alt</kbd>+<kbd>C</kbd> |
+| Mermaid diagram | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> |
 | Heading 1 to 3 (press again to remove) | <kbd>Ctrl</kbd>+<kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> |
 | Search | <kbd>Ctrl</kbd>+<kbd>F</kbd> |
 | Font larger / smaller / normal | <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd> / <kbd>Ctrl</kbd>+<kbd>0</kbd> |
@@ -224,6 +243,7 @@ Feder speaks **English and German** and follows your system language: German if 
 - **HTML** is a single file with embedded style. Images stay linked, so keep them next to the HTML file.
 - **PDF** is created through WebKit’s print function, A4 with 20 mm margins. It matches the light preview, even if you work in dark mode.
 - **Word and ODT** use pandoc’s default templates. Custom templates are planned for a later version.
+- **Mermaid diagrams** are always exported in the light theme. In HTML and PDF they are vector graphics (the HTML file needs no JavaScript), in Word and ODT high-resolution PNG images at most as wide as the text area. Feder draws them itself in a hidden WebKit view, so there is no need for the Mermaid CLI, Node.js or a pandoc filter. A diagram with an error stays in the document as a code block, and Feder tells you about it.
 - As a **file name** Feder suggests the first heading or the document’s file name.
 
 ## Troubleshooting
@@ -238,6 +258,12 @@ sudo pacman -S --needed pandoc-cli   # Arch / Manjaro
 sudo apt install pandoc              # Debian / Ubuntu / Mint
 sudo dnf install pandoc              # Fedora
 ```
+</details>
+
+<details>
+<summary><b>A diagram shows “Diagram error”</b></summary>
+
+The message below the diagram comes from Mermaid and names the line with the problem. While you are typing this is normal: the last working version stays visible, faded, until the diagram is complete again. The syntax for every diagram type is in the [Mermaid documentation](https://mermaid.js.org/intro/syntax-reference.html). If it says “The Mermaid library is missing”, run `./install.sh` again.
 </details>
 
 <details>
@@ -267,6 +293,8 @@ Feder/
 ├── io.github.netlusche.Feder.svg     # app icon
 ├── data/
 │   ├── preview.css                   # style for preview and export
+│   ├── preview.js                    # preview script, draws Mermaid diagrams
+│   ├── mermaid/                      # Mermaid 12.4.1 (mermaid.min.js, MIT license)
 │   └── welcome.en.md, welcome.de.md  # introduction text per language
 ├── po/                               # translation sources (gettext)
 ├── locale/                           # compiled translations
@@ -284,10 +312,14 @@ Feder/
 - **No spell checking** yet.
 - Scroll sync is proportional, so with very uneven sections (e.g. large images) the preview can be slightly off.
 - Focus mode detects sentence ends at `.`, `!`, `?` and `…`. Abbreviations such as “e.g.” count as sentence ends.
+- Mermaid adds about 5.8 MB to the installation. It is only loaded once a document contains a diagram.
+- Interactive Mermaid features (click links, tooltips) are switched off for safety (`securityLevel: strict`).
 - Tested with libadwaita 1.5, GTK 4.14, WebKitGTK 2.52 and pandoc 3.1 on Ubuntu 24.04, designed for libadwaita 1.4 and newer. The Fedora package names have not been tested on Fedora itself yet.
 
 ## License
 
 [MIT](LICENSE). Do whatever you like with it.
 
-<p align="center"><sub>Built with GTK 4, libadwaita, GtkSourceView, WebKitGTK and pandoc.</sub></p>
+The included [Mermaid](https://github.com/mermaid-js/mermaid) is also under the MIT license, see `data/mermaid/LICENSE` and `data/mermaid/THIRD_PARTY_NOTICES`.
+
+<p align="center"><sub>Built with GTK 4, libadwaita, GtkSourceView, WebKitGTK, pandoc and Mermaid.</sub></p>
