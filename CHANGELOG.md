@@ -3,6 +3,22 @@
 All notable changes to Feder are documented here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] – 2026-12-06
+
+### Added
+- **Mermaid diagrams.** Code blocks with the language `mermaid` (or pandoc's `{.mermaid}`) are drawn as diagrams in the live preview: flowcharts, sequence, class, state and Gantt diagrams, pie charts, mind maps and every other Mermaid diagram type.
+- Mermaid 12.4.1 is included in `data/mermaid/` (MIT license), so diagrams work offline and need no Node.js, browser or pandoc filter. It is only loaded when a document contains a diagram.
+- **Diagrams in all exports:** HTML and PDF contain them as vector graphics (the HTML needs no JavaScript), Word and ODT as high-resolution PNG images. A diagram with an error stays a code block and Feder shows a notice.
+- **Diagram button** in the insert group and shortcut <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd>: inserts an example flowchart in the interface language or turns the selection into a diagram block.
+- Calm typing: while a diagram is invalid, the last working version stays visible (faded) with Mermaid's error message below. Diagrams that were drawn before appear instantly from a cache.
+- Diagram colors for light and dark mode, pie charts in the GNOME palette.
+- Introduction texts and READMEs describe diagrams, new screenshots in both languages.
+- Mermaid's license in the About dialog.
+
+### Changed
+- The preview script moved to `data/preview.js`.
+- The Word/ODT export runs through a shared pandoc helper that also cleans up temporary diagram images.
+
 ## [1.1.0] – 2026-11-28
 
 ### Added
@@ -31,5 +47,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Export to Markdown, HTML, Word (DOCX) and LibreOffice (ODT) via pandoc and to PDF via WebKit, without LaTeX.
 - German user interface, installer for `~/.local`.
 
+[1.2.0]: https://github.com/netlusche/Feder/releases/tag/v1.2.0
 [1.1.0]: https://github.com/netlusche/Feder/releases/tag/v1.1.0
 [1.0.0]: https://github.com/netlusche/Feder/releases/tag/v1.0.0

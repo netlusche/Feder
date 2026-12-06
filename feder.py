@@ -6,6 +6,7 @@
 #
 # Usage:  feder [FILE.md]
 
+import base64
 import gettext
 import html
 import json
@@ -13,6 +14,7 @@ import os
 import re
 import sys
 import shutil
+import tempfile
 
 import gi
 
@@ -24,7 +26,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource, WebKit  
 
 APP_ID = "io.github.netlusche.Feder"
 APP_NAME = "Feder"
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 HERE = os.path.dirname(os.path.realpath(__file__))
 CONFIG_PATH = os.path.join(GLib.get_user_config_dir(), "feder", "config.json")
 WORDS_PER_MINUTE = 200
@@ -117,16 +119,35 @@ def welcome_text():
                     return f.read()
     return "# Feder\n"
 
-def _load_preview_css():
+def data_file(name):
+    """Pfad einer Datei aus data/ (Programmordner oder ~/.local/share/feder/data), sonst None."""
     for d in (os.path.join(HERE, "data"), os.path.join(GLib.get_user_data_dir(), "feder", "data")):
-        path = os.path.join(d, "preview.css")
+        path = os.path.join(d, name)
         if os.path.isfile(path):
-            with open(path, encoding="utf-8") as f:
-                return f.read()
-    return "body { font-family: sans-serif; max-width: 44em; margin: 0 auto; padding: 2em; }"
+            return path
+    return None
 
 
-PREVIEW_CSS = _load_preview_css()
+def _read_data(name, fallback):
+    path = data_file(name)
+    if path:
+        with open(path, encoding="utf-8") as f:
+            return f.read()
+    return fallback
+
+
+PREVIEW_CSS = _read_data("preview.css",
+                         "body { font-family: sans-serif; max-width: 44em; margin: 0 auto; padding: 2em; }")
+PREVIEW_JS = _read_data("preview.js", """
+function feder_set(h) { document.getElementById('content').innerHTML = h; }
+function feder_theme(dark) { document.documentElement.className = dark ? 'dark' : ''; }
+function feder_scroll(f) {
+  var max = document.documentElement.scrollHeight - window.innerHeight;
+  window.scrollTo(0, Math.max(0, max * f));
+}""")
+MERMAID_JS = os.path.join("mermaid", "mermaid.min.js")
+MERMAID_COPYRIGHT = "© 2014–2022 Knut Sveidqvist"
+DIAGRAM_FONT = '"Cantarell", "Inter", "Noto Sans", "DejaVu Sans", sans-serif'
 
 TEMPLATE = """<!DOCTYPE html>
 <html lang="{lang}" class="{body_class}"><head><meta charset="utf-8">
@@ -135,14 +156,19 @@ TEMPLATE = """<!DOCTYPE html>
 <style>{css}</style>
 </head><body><main id="content">{body}</main>{script}</body></html>"""
 
-LIVE_SCRIPT = """<script>
-function feder_set(h) { document.getElementById('content').innerHTML = h; }
-function feder_theme(dark) { document.documentElement.className = dark ? 'dark' : ''; }
-function feder_scroll(f) {
-  var max = document.documentElement.scrollHeight - window.innerHeight;
-  window.scrollTo(0, Math.max(0, max * f));
-}
-</script>"""
+
+def preview_script():
+    """<script> für Vorschau und Exporte: Einstellungen, Texte und data/preview.js."""
+    path = data_file(MERMAID_JS)
+    settings = {
+        "mermaid": GLib.filename_to_uri(path, None) if path else "file:///feder-mermaid-missing.js",
+        "font": DIAGRAM_FONT,
+        "i18n": {"drawing": _("Drawing diagram …"), "error": _("Diagram error"),
+                 "missing": _("The Mermaid library is missing. Please reinstall Feder.")},
+    }
+    config = json.dumps(settings, ensure_ascii=False).replace("</", "<\\/")
+    return f"<script>var FEDER = {config};\n{PREVIEW_JS}\n</script>"
+
 
 SMART_LIST = re.compile(r"^(\s*)([-*+]|\d+[.)])(\s+)(\[[ xX]\]\s+)?")
 QUOTE = re.compile(r"^(\s*>\s?)")
@@ -178,6 +204,47 @@ def count_words(text):
     text = re.sub(r"```.*?```", " ", text, flags=re.S)
     text = re.sub(r"!?\[([^\]]*)\]\([^)]*\)", r"\1", text)
     return len(re.findall(r"\w[\w'’-]*", text))
+
+
+FENCE_OPEN = re.compile(r"^( {0,3})(`{3,}|~{3,})(.*)$")
+MERMAID_INFO = re.compile(r"^(?:mermaid\b|\{[^}]*\.mermaid\b)")
+
+
+def mermaid_blocks(text):
+    """Mermaid-Codeblöcke (```mermaid oder ```{.mermaid}) im Markdown.
+    Liefert (start, ende, quelltext) mit Zeichenpositionen; andere Codeblöcke werden übersprungen."""
+    out, pos, i = [], 0, 0
+    lines = text.splitlines(keepends=True)
+    while i < len(lines):
+        line = lines[i]
+        m = FENCE_OPEN.match(line.rstrip("\r\n"))
+        if not m or (m.group(2)[0] == "`" and "`" in m.group(3)):
+            pos += len(line)
+            i += 1
+            continue
+        indent, fence = len(m.group(1)), m.group(2)
+        close = re.compile(r"^ {0,3}%s{%d,}[ \t]*$" % (re.escape(fence[0]), len(fence)))
+        start = pos
+        pos += len(line)
+        body = []
+        j = i + 1
+        while j < len(lines) and not close.match(lines[j].rstrip("\r\n")):
+            body.append(re.sub(r"^ {0,%d}" % indent, "", lines[j]) if indent else lines[j])
+            pos += len(lines[j])
+            j += 1
+        if j < len(lines):
+            pos += len(lines[j])
+        if MERMAID_INFO.match(m.group(3).strip()):
+            out.append((start, pos, "".join(body)))
+        i = j + 1
+    return out
+
+
+MERMAID_HTML = re.compile(r'class="(?:[^"]*\s)?(?:language-)?mermaid(?:\s[^"]*)?"')
+
+
+def has_mermaid_html(body):
+    return MERMAID_HTML.search(body) is not None
 
 
 def title_from_markdown(text, fallback):
@@ -522,6 +589,37 @@ class Editor(GtkSource.View):
         b.delete_mark(mark)
         b.end_user_action()
 
+    def insert_diagram(self):
+        """Mermaid-Block einfügen. Eine Auswahl wird zum Diagramm-Quelltext, sonst kommt ein Beispiel."""
+        b = self.buffer
+        b.begin_user_action()
+        code = ""
+        if b.get_has_selection():
+            s, e = b.get_selection_bounds()
+            code = b.get_text(s, e, True)
+            with self.allow_delete():
+                b.delete(s, e)
+        self._ensure_own_block()
+        if not code.strip():
+            idea, worth, yes, write, no, coffee = (_("Idea"), _("Worth it?"), _("Yes"), _("Write"), _("No"),
+                                                   _("Coffee"))
+            code = ("flowchart LR\n"
+                    f"    A[{idea}] --> B{{{worth}}}\n"
+                    f"    B -->|{yes}| C[{write}]\n"
+                    f"    B -->|{no}| D[{coffee}]\n"
+                    "    D --> B\n")
+        b.insert_at_cursor("```mermaid\n")
+        mark = b.create_mark(None, b.get_iter_at_mark(b.get_insert()), True)
+        b.insert_at_cursor(code.rstrip("\n") + "\n```\n")
+        # erste Zeile (Diagrammtyp) markieren, damit man sie direkt ändern kann
+        st = b.get_iter_at_mark(mark)
+        en = st.copy()
+        if not en.ends_line():
+            en.forward_to_line_end()
+        b.select_range(st, en)
+        b.delete_mark(mark)
+        b.end_user_action()
+
     def insert_image(self, path, alt=None):
         alt = alt or _("image description")
         b = self.buffer
@@ -640,7 +738,7 @@ class Preview(WebKit.WebView):
         self.ready = False
         dark = Adw.StyleManager.get_default().get_dark()
         page = TEMPLATE.format(title=_("Preview"), css=PREVIEW_CSS, lang=LANG, body_class="dark" if dark else "",
-                               body="", script=LIVE_SCRIPT)
+                               body="", script=preview_script())
         base = GLib.filename_to_uri(base_dir, None) + "/" if base_dir else "file:///"
         self.load_html(page, base)
 
@@ -713,6 +811,49 @@ def print_to_pdf(parent, page_html, base_dir, path, done):
     view.connect("load-changed", loaded)
     base = GLib.filename_to_uri(base_dir, None) + "/" if base_dir else "file:///"
     view.load_html(page_html, base)
+
+
+def run_hidden_js(parent, body, args, done, timeout=90):
+    """Führt eine async JavaScript-Funktion aus data/preview.js in einer unsichtbaren WebView aus.
+    Wird für Exporte genutzt, damit Mermaid-Diagramme im hellen Design gezeichnet werden.
+    done(ergebnis_als_text, fehler) wird genau einmal aufgerufen."""
+    holder = Gtk.Window(transient_for=parent, default_width=1100, default_height=900)
+    view = WebKit.WebView()
+    holder.set_child(view)
+    view.get_settings().set_allow_file_access_from_file_urls(True)
+    state = {"done": False, "timer": 0}
+
+    def finish(result, err):
+        if state["done"]:
+            return
+        state["done"] = True
+        if state["timer"]:
+            GLib.source_remove(state["timer"])
+            state["timer"] = 0
+        holder.destroy()
+        done(result, err)
+
+    def timed_out():
+        state["timer"] = 0
+        finish(None, _("Drawing the diagrams took too long."))
+        return False
+
+    def called(v, res):
+        try:
+            value = v.call_async_javascript_function_finish(res)
+            finish(value.to_string() if value is not None else None, None)
+        except GLib.Error as exc:
+            finish(None, exc.message)
+
+    def loaded(v, event):
+        if event == WebKit.LoadEvent.FINISHED and not state["done"]:
+            v.call_async_javascript_function(body, -1, args, None, None, None, called)
+
+    view.connect("load-changed", loaded)
+    state["timer"] = GLib.timeout_add_seconds(timeout, timed_out)
+    page = TEMPLATE.format(title=APP_NAME, css=PREVIEW_CSS, lang=LANG, body_class="", body="",
+                           script=preview_script())
+    view.load_html(page, "file:///")
 
 
 # --------------------------------------------------------------------------- Fenster
@@ -946,6 +1087,7 @@ class FederWindow(Adw.ApplicationWindow):
         add("image", lambda *_: self._choose_image(), ["<primary><shift>i"])
         add("table", lambda *_: self.editor.insert_table(), ["<primary><shift>t"])
         add("code-block", lambda *_: self.editor.insert_code_block(), ["<primary><alt>c"])
+        add("diagram", lambda *_: self.editor.insert_diagram(), ["<primary><shift>m"])
         for n in (1, 2, 3):
             add(f"h{n}", lambda *_a, n=n: self.editor.set_heading(n), [f"<primary>{n}"])
         add("zoom-in", lambda *_: self._zoom(1), ["<primary>plus", "<primary>equal", "<primary>KP_Add"])
@@ -969,7 +1111,8 @@ class FederWindow(Adw.ApplicationWindow):
             [("feder-link-symbolic", "win.link", _("Link (Ctrl+K)")),
              ("feder-image-symbolic", "win.image", _("Insert image (Ctrl+Shift+I)")),
              ("feder-table-symbolic", "win.table", _("Insert table (Ctrl+Shift+T)")),
-             ("feder-code-symbolic", "win.code-block", _("Code block (Ctrl+Alt+C)"))],
+             ("feder-code-symbolic", "win.code-block", _("Code block (Ctrl+Alt+C)")),
+             ("feder-diagram-symbolic", "win.diagram", _("Insert diagram, Mermaid (Ctrl+Shift+M)"))],
         ]
         bar = Gtk.Box(spacing=1, valign=Gtk.Align.CENTER)
         self.format_groups = []
@@ -1394,6 +1537,7 @@ class FederWindow(Adw.ApplicationWindow):
     def _do_export(self, kind, path):
         text = self.editor.get_text()
         cwd = self._doc_dir()
+        warnings = []
 
         def finished(err=None):
             if err:
@@ -1405,9 +1549,16 @@ class FederWindow(Adw.ApplicationWindow):
             t.connect("button-clicked", lambda *_: Gtk.FileLauncher.new(Gio.File.new_for_path(path)).launch(
                 self, None, None))
             self.toasts.add_toast(t)
+            for w in warnings:
+                self.toast(w)
+
+        def note_failed(n):
+            if n:
+                warnings.append(ngettext("{n} diagram could not be drawn and stays as code.",
+                                         "{n} diagrams could not be drawn and stay as code.", n).format(n=n))
 
         if kind in ("html", "pdf"):
-            def rendered(body):
+            def write_page(body):
                 page = self._standalone_html(body)
                 if kind == "html":
                     try:
@@ -1420,10 +1571,71 @@ class FederWindow(Adw.ApplicationWindow):
                 else:
                     self.toast(_("Creating PDF …"))
                     print_to_pdf(self, page, cwd, path, finished)
+
+            def rendered(body):
+                if not has_mermaid_html(body):
+                    write_page(body)
+                    return
+
+                def drawn(result, err):
+                    if err or not result:
+                        finished(err or _("The diagrams could not be drawn."))
+                        return
+                    data = json.loads(result)
+                    note_failed(data.get("failed", 0))
+                    write_page(data["html"])
+                self.toast(_("Drawing diagrams …"))
+                run_hidden_js(self, "return await feder_export_html(h);",
+                              GLib.Variant("a{sv}", {"h": GLib.Variant("s", body)}), drawn)
             self.renderer.render_async(text, cwd, rendered)
             return
 
-        # docx / odt über pandoc
+        # docx / odt über pandoc, Mermaid-Diagramme vorher als PNG
+        blocks = mermaid_blocks(text)
+        if not blocks:
+            self._pandoc_export(kind, path, text, cwd, finished)
+            return
+
+        def drawn(result, err):
+            if err or not result:
+                finished(err or _("The diagrams could not be drawn."))
+                return
+            images = json.loads(result)
+            tmp = tempfile.mkdtemp(prefix="feder-diagrams-")
+            out, last, failed = [], 0, 0
+            for n, ((start, end, _src), img) in enumerate(zip(blocks, images), 1):
+                out.append(text[last:start])
+                last = end
+                if "png" not in img:
+                    failed += 1
+                    out.append(text[start:end])
+                    continue
+                png = os.path.join(tmp, f"diagram-{n}.png")
+                try:
+                    with open(png, "wb") as fh:
+                        fh.write(base64.b64decode(img["png"].split(",", 1)[1]))
+                except (OSError, ValueError, IndexError):
+                    failed += 1
+                    out.append(text[start:end])
+                    continue
+                width = min(img.get("width", 600) / 96.0, 6.3)   # Zoll, höchstens Satzspiegelbreite A4
+                out.append(f"\n![](<{png}>){{width={width:.2f}in}}\n\n")
+            out.append(text[last:])
+            note_failed(failed)
+            self._pandoc_export(kind, path, "".join(out), cwd, finished,
+                                cleanup=lambda: shutil.rmtree(tmp, ignore_errors=True))
+
+        self.toast(_("Drawing diagrams …"))
+        sources = json.dumps([b[2] for b in blocks], ensure_ascii=False)
+        run_hidden_js(self, "return await feder_export_png(JSON.parse(s));",
+                      GLib.Variant("a{sv}", {"s": GLib.Variant("s", sources)}), drawn)
+
+    def _pandoc_export(self, kind, path, text, cwd, finished, cleanup=None):
+        def done_all(err=None):
+            if cleanup:
+                cleanup()
+            finished(err)
+
         title = title_from_markdown(text, self._suggest_name())
         launcher = Gio.SubprocessLauncher.new(Gio.SubprocessFlags.STDIN_PIPE | Gio.SubprocessFlags.STDOUT_SILENCE |
                                               Gio.SubprocessFlags.STDERR_PIPE)
@@ -1434,20 +1646,20 @@ class FederWindow(Adw.ApplicationWindow):
         try:
             proc = launcher.spawnv(argv)
         except GLib.Error as exc:
-            finished(exc.message)
+            done_all(exc.message)
             return
 
         def done(p, res):
             try:
                 _ok, _out, err = p.communicate_utf8_finish(res)
             except GLib.Error as exc:
-                finished(exc.message)
+                done_all(exc.message)
                 return
             if p.get_exit_status() != 0:
-                finished((err or "").strip().splitlines()[-1] if err else
+                done_all((err or "").strip().splitlines()[-1] if err else
                          _("pandoc exit code {code}").format(code=p.get_exit_status()))
             else:
-                finished()
+                done_all()
         proc.communicate_utf8_async(text, None, done)
 
     # ---------------------------------------------------------------- Sonstiges
@@ -1461,7 +1673,8 @@ class FederWindow(Adw.ApplicationWindow):
                 (_("Bold / Italic / Code"), _("Ctrl+B / Ctrl+I / Ctrl+Shift+C")),
                 (_("Strikethrough"), _("Ctrl+Shift+X")), (_("Bulleted / Numbered"), _("Ctrl+Shift+L / N")),
                 (_("Task list / Quote"), _("Ctrl+Shift+O / Q")), (_("Image / Table"), _("Ctrl+Shift+I / T")),
-                (_("Code block"), _("Ctrl+Alt+C")), (_("Link"), _("Ctrl+K")), (_("Heading 1 to 3"), _("Ctrl+1 / 2 / 3")),
+                (_("Code block"), _("Ctrl+Alt+C")), (_("Diagram (Mermaid)"), _("Ctrl+Shift+M")),
+                (_("Link"), _("Ctrl+K")), (_("Heading 1 to 3"), _("Ctrl+1 / 2 / 3")),
                 (_("Search"), _("Ctrl+F")),
                 (_("Font larger / smaller / normal"), _("Ctrl++ / Ctrl+- / Ctrl+0")), (_("Full Screen"), "F11")]
         body = "\n".join(f"{a}:  {b}" for a, b in rows)
@@ -1530,10 +1743,9 @@ class FederApp(Adw.Application):
                   website="https://github.com/netlusche/Feder",
                   license_type=Gtk.License.MIT_X11)
         win = self.get_active_window()
-        if hasattr(Adw, "AboutDialog"):
-            Adw.AboutDialog(**kw).present(win)
-        else:
-            Adw.AboutWindow(transient_for=win, **kw).present()
+        dlg = Adw.AboutDialog(**kw) if hasattr(Adw, "AboutDialog") else Adw.AboutWindow(transient_for=win, **kw)
+        dlg.add_legal_section("Mermaid", MERMAID_COPYRIGHT, Gtk.License.MIT_X11, None)
+        dlg.present(win) if hasattr(Adw, "AboutDialog") else dlg.present()
 
 
 def main():

@@ -33,10 +33,20 @@ code span.co { color: var(--muted); font-style: italic; }
 code span.dv, code span.fl, code span.bn { color: #c64600; } html.dark code span.dv, html.dark code span.fl { color: #ffbe6f; }
 code span.fu { color: #1c71d8; } html.dark code span.fu { color: #99c1f1; }
 code span.dt { color: #813d9c; } html.dark code span.dt { color: #dc8add; }
+/* Mermaid-Diagramme */
+.feder-mermaid { margin: 0 0 1.2em; text-align: center; transition: opacity .2s; }
+.feder-mermaid svg { max-width: 100%; height: auto; }
+.feder-mermaid.stale, .feder-mermaid-old { opacity: .4; }
+.feder-mermaid-wait { color: var(--muted); font-style: italic; font-size: .9em; padding: 1.5em 0; margin: 0; }
+.feder-mermaid-error { text-align: left; border: 1px solid color-mix(in srgb, #e01b24 45%, transparent);
+                       background: color-mix(in srgb, #e01b24 8%, transparent); border-radius: 10px;
+                       padding: 10px 14px; margin-top: .5em; font-size: .9em; }
+.feder-mermaid-error strong { color: #c01c28; } html.dark .feder-mermaid-error strong { color: #ff7b72; }
+.feder-mermaid-error pre { background: none; padding: 6px 0 0; margin: 0; white-space: pre-wrap; font-size: .88em; }
 .empty { color: var(--muted); text-align: center; margin-top: 30vh; font-style: italic; }
 @media print {
   body { font-size: 11pt; }
   #content { max-width: none; padding: 0; }
-  h2 { break-after: avoid; } pre, blockquote, table, img { break-inside: avoid; }
+  h2 { break-after: avoid; } pre, blockquote, table, img, .feder-mermaid { break-inside: avoid; }
   a { border: 0; }
 }
