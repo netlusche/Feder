@@ -313,6 +313,7 @@ Feder/
 ├── icons/hicolor/scalable/actions/   # custom symbolic icons
 ├── docs/screenshots/                 # images for the READMEs (en, de)
 ├── CHANGELOG.md
+├── ROADMAP.md
 ├── LICENSE
 ├── README.md
 └── README.de.md
@@ -329,16 +330,9 @@ Feder/
 
 ## Roadmap
 
-Ideas for coming versions, without dates and in no particular order:
+Coming next: tidier code and formatted Markdown right in the editor (1.4.0), an outline and drafts for new documents (1.5.0), spell checking and custom templates for Word and ODT (1.6.0).
 
-- **Spell checking**
-- **Custom templates** for the Word and ODT export
-- **Drafts for new documents**: auto-save also for documents that have never been saved, kept safe until you save them for the first time
-- **Outline**: an overview of all headings to jump to
-- **Cursor position per file**: every recently opened file reopens where you left it
-- **Clear list** for Open Recent
-
-Suggestions are welcome as an [issue](https://github.com/netlusche/Feder/issues).
+The detailed plan, with status and open questions, is in [ROADMAP.md](ROADMAP.md). Suggestions are welcome as an [issue](https://github.com/netlusche/Feder/issues).
 
 ## License
 
