@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.2.0" src="https://img.shields.io/badge/Version-1.2.0-2ec27e">
+  <img alt="Version 1.3.0" src="https://img.shields.io/badge/Version-1.3.0-2ec27e">
   <img alt="License MIT" src="https://img.shields.io/badge/License-MIT-3584e4">
   <img alt="Linux" src="https://img.shields.io/badge/Platform-Linux-555?logo=linux&logoColor=white">
   <img alt="GTK 4" src="https://img.shields.io/badge/GTK-4-4a86cf?logo=gtk&logoColor=white">
@@ -43,6 +43,7 @@
 - [Troubleshooting](#troubleshooting)
 - [Project structure](#project-structure)
 - [Known limitations](#known-limitations)
+- [Roadmap](#roadmap)
 - [License](#license)
 
 ## Features
@@ -51,6 +52,9 @@
 - Editor with **Markdown syntax highlighting** (GtkSourceView), a pleasantly narrow text column and a monospace font
 - **Lists continue automatically**: pressing Enter after `- item`, `1. item` or `> quote` starts the next line, an empty item ends the list
 - **Open, Save and New** right at the top left, everything else in the main menu
+- **Open Recent** in the main menu lists the last eight files
+- **Picks up where you left off**: on start, Feder reopens the last document with the cursor where it was
+- **Saves automatically**: a document that has a file is saved two seconds after you stop typing, and before switching or closing. Can be switched off in **Preferences**
 - All formatting is also available from the keyboard, see [Keyboard shortcuts](#keyboard-shortcuts)
 
 ### 🧰 Formatting bar
@@ -100,6 +104,12 @@ flowchart LR
 - In the spirit of “write first, edit later”. Formatting (lists, headings) still works.
 - A friendly hint if you try anyway, plus a badge in the status bar
 
+### 🏁 Writing goal
+- Optional, switched on in **Preferences** (<kbd>Ctrl</kbd>+<kbd>,</kbd>), off by default
+- Shows e.g. **420 / 1,000 words** with a slim progress bar next to the statistics
+- Counts the **whole document** or only the words written **in this session** (since the document was opened)
+- A short note when you reach the goal, that’s all
+
 ### 📤 Export
 | Format | Via | Notes |
 |---|---|---|
@@ -113,13 +123,13 @@ After every export you can open the file straight from the notification.
 
 ### 🌍 Two languages
 - **English and German**, following your system language automatically
-- Can be switched in the main menu under **Language**
+- Can be switched in **Preferences** under **Language**
 - Numbers, shortcut names and placeholder texts follow the language too
 
 ### ✨ And also
 - Light and dark mode, follows the system setting (editor and preview)
 - **Full screen** with <kbd>F11</kbd>, hides all bars
-- Asks before discarding unsaved changes
+- Asks before discarding unsaved changes (with auto-save only for new, never-saved documents)
 - “Open With Feder” in the file manager for all `.md` files
 - **Introduction** with all features and shortcuts, available any time from the main menu
 
@@ -205,11 +215,11 @@ git pull
 ./install.sh --uninstall
 ```
 
-Settings (language, font size, view, window size, last folder) are stored in `~/.config/feder/config.json`.
+Settings (language, auto-save, writing goal, font size, view, window size, last folder, recent files) are stored in `~/.config/feder/config.json`.
 
 ## Language
 
-Feder speaks **English and German** and follows your system language: German if your system is set to German, English otherwise. To choose manually, open the main menu → **Language** and pick *System Default*, *Deutsch* or *English*. The change takes effect after restarting Feder.
+Feder speaks **English and German** and follows your system language: German if your system is set to German, English otherwise. To choose manually, open main menu → **Preferences** (<kbd>Ctrl</kbd>+<kbd>,</kbd>) and under **Language** pick *System Default*, *Deutsch* or *English*. The change takes effect after restarting Feder.
 
 **Want to add a language?** Translations use gettext. Copy `po/de.po` to e.g. `po/fr.po`, translate it, add a `data/welcome.fr.md`, run `tools/update-translations.sh` (needs the gettext tools) and open a pull request.
 
@@ -233,6 +243,7 @@ Feder speaks **English and German** and follows your system language: German if 
 | Mermaid diagram | <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>M</kbd> |
 | Heading 1 to 3 (press again to remove) | <kbd>Ctrl</kbd>+<kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> |
 | Search | <kbd>Ctrl</kbd>+<kbd>F</kbd> |
+| Preferences | <kbd>Ctrl</kbd>+<kbd>,</kbd> |
 | Font larger / smaller / normal | <kbd>Ctrl</kbd>+<kbd>+</kbd> / <kbd>Ctrl</kbd>+<kbd>−</kbd> / <kbd>Ctrl</kbd>+<kbd>0</kbd> |
 | Full screen on / off | <kbd>F11</kbd> (leave also with <kbd>Esc</kbd>) |
 | Quit | <kbd>Ctrl</kbd>+<kbd>Q</kbd> |
@@ -281,7 +292,7 @@ Run the command the installer prints, then start `./install.sh` again. Feder nee
 <details>
 <summary><b>Feder shows the wrong language</b></summary>
 
-Feder follows `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` and `LANG`. To override, use main menu → **Language** and restart Feder.
+Feder follows `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` and `LANG`. To override, use main menu → **Preferences** → **Language** and restart Feder.
 </details>
 
 ## Project structure
@@ -315,6 +326,19 @@ Feder/
 - Mermaid adds about 5.8 MB to the installation. It is only loaded once a document contains a diagram.
 - Interactive Mermaid features (click links, tooltips) are switched off for safety (`securityLevel: strict`).
 - Tested with libadwaita 1.5, GTK 4.14, WebKitGTK 2.52 and pandoc 3.1 on Ubuntu 24.04, designed for libadwaita 1.4 and newer. The Fedora package names have not been tested on Fedora itself yet.
+
+## Roadmap
+
+Ideas for coming versions, without dates and in no particular order:
+
+- **Spell checking**
+- **Custom templates** for the Word and ODT export
+- **Drafts for new documents**: auto-save also for documents that have never been saved, kept safe until you save them for the first time
+- **Outline**: an overview of all headings to jump to
+- **Cursor position per file**: every recently opened file reopens where you left it
+- **Clear list** for Open Recent
+
+Suggestions are welcome as an [issue](https://github.com/netlusche/Feder/issues).
 
 ## License
 

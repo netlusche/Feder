@@ -15,7 +15,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.2.0" src="https://img.shields.io/badge/Version-1.2.0-2ec27e">
+  <img alt="Version 1.3.0" src="https://img.shields.io/badge/Version-1.3.0-2ec27e">
   <img alt="Lizenz MIT" src="https://img.shields.io/badge/Lizenz-MIT-3584e4">
   <img alt="Linux" src="https://img.shields.io/badge/Plattform-Linux-555?logo=linux&logoColor=white">
   <img alt="GTK 4" src="https://img.shields.io/badge/GTK-4-4a86cf?logo=gtk&logoColor=white">
@@ -43,6 +43,7 @@
 - [Fehlerbehebung](#fehlerbehebung)
 - [Projektstruktur](#projektstruktur)
 - [Bekannte Grenzen](#bekannte-grenzen)
+- [Roadmap](#roadmap)
 - [Lizenz](#lizenz)
 
 ## Features
@@ -51,6 +52,9 @@
 - Editor mit **Markdown-Syntaxhervorhebung** (GtkSourceView), angenehm schmaler Textspalte und Monospace-Schrift
 - **Listen setzen sich fort**: Enter nach `- Punkt`, `1. Punkt` oder `> Zitat` beginnt automatisch die nächste Zeile, ein leerer Punkt beendet die Liste
 - **Öffnen, Speichern und Neu** direkt oben links, alles Weitere im Hauptmenü
+- **Zuletzt geöffnet** im Hauptmenü zeigt die letzten acht Dateien
+- **Weiterschreiben, wo du aufgehört hast**: Beim Start öffnet Feder das letzte Dokument wieder, der Cursor steht an derselben Stelle
+- **Speichert automatisch**: Ein Dokument mit Datei wird zwei Sekunden nach dem Tippen gesichert, außerdem vor dem Wechseln und Schließen. Abschaltbar in den **Einstellungen**
 - Alle Formatierungen auch per Tastatur, siehe [Tastenkürzel](#tastenkürzel)
 
 ### 🧰 Formatierungsleiste
@@ -100,6 +104,12 @@ flowchart LR
 - Getreu dem Motto „erst schreiben, später redigieren“. Formatieren (Listen, Überschriften) geht weiterhin.
 - Freundlicher Hinweis, wenn du es doch versuchst, und ein Abzeichen in der Statusleiste
 
+### 🏁 Schreibziel
+- Optional, einschaltbar in den **Einstellungen** (<kbd>Strg</kbd>+<kbd>,</kbd>), standardmäßig aus
+- Zeigt z. B. **420 / 1.000 Wörter** mit einem schmalen Fortschrittsbalken neben der Statistik
+- Zählt das **ganze Dokument** oder nur die Wörter **dieser Sitzung** (seit das Dokument geöffnet wurde)
+- Ein kurzer Hinweis, wenn das Ziel erreicht ist, mehr nicht
+
 ### 📤 Export
 | Format | Weg | Besonderheit |
 |---|---|---|
@@ -113,13 +123,13 @@ Nach jedem Export kannst du die Datei direkt aus der Benachrichtigung öffnen.
 
 ### 🌍 Zwei Sprachen
 - **Deutsch und Englisch**, automatisch passend zur Systemsprache
-- Umschaltbar im Hauptmenü unter **Sprache**
+- Umschaltbar in den **Einstellungen** unter **Sprache**
 - Zahlen, Tastennamen und Platzhaltertexte richten sich ebenfalls nach der Sprache
 
 ### ✨ Rundherum
 - Hell- und Dunkelmodus, folgt der Systemeinstellung (Editor und Vorschau)
 - **Vollbild** mit <kbd>F11</kbd>, blendet alle Leisten aus
-- Rückfrage bei ungespeicherten Änderungen
+- Rückfrage bei ungespeicherten Änderungen (mit automatischem Speichern nur noch bei neuen, nie gespeicherten Dokumenten)
 - „Öffnen mit Feder“ im Dateimanager für alle `.md`-Dateien
 - **Einführung** mit allen Funktionen und Kürzeln, jederzeit über das Hauptmenü
 
@@ -205,11 +215,11 @@ git pull
 ./install.sh --uninstall
 ```
 
-Einstellungen (Sprache, Schriftgröße, Ansicht, Fenstergröße, letzter Ordner) liegen in `~/.config/feder/config.json`.
+Einstellungen (Sprache, automatisches Speichern, Schreibziel, Schriftgröße, Ansicht, Fenstergröße, letzter Ordner, zuletzt geöffnete Dateien) liegen in `~/.config/feder/config.json`.
 
 ## Sprache
 
-Feder spricht **Deutsch und Englisch** und richtet sich nach deiner Systemsprache: Deutsch, wenn dein System auf Deutsch steht, sonst Englisch. Zum Umstellen öffnest du Hauptmenü → **Sprache** und wählst *Systemsprache*, *Deutsch* oder *English*. Die Änderung wirkt nach einem Neustart von Feder.
+Feder spricht **Deutsch und Englisch** und richtet sich nach deiner Systemsprache: Deutsch, wenn dein System auf Deutsch steht, sonst Englisch. Zum Umstellen öffnest du Hauptmenü → **Einstellungen** (<kbd>Strg</kbd>+<kbd>,</kbd>) und wählst unter **Sprache** *Systemsprache*, *Deutsch* oder *English*. Die Änderung wirkt nach einem Neustart von Feder.
 
 **Eine weitere Sprache beisteuern?** Die Übersetzungen laufen über gettext. Kopiere `po/de.po` z. B. nach `po/fr.po`, übersetze sie, lege `data/welcome.fr.md` an, starte `tools/update-translations.sh` (braucht die gettext-Werkzeuge) und öffne einen Pull Request.
 
@@ -233,6 +243,7 @@ Feder spricht **Deutsch und Englisch** und richtet sich nach deiner Systemsprach
 | Mermaid-Diagramm | <kbd>Strg</kbd>+<kbd>Umschalt</kbd>+<kbd>M</kbd> |
 | Überschrift 1 bis 3 (erneut drücken entfernt sie) | <kbd>Strg</kbd>+<kbd>1</kbd> / <kbd>2</kbd> / <kbd>3</kbd> |
 | Suchen | <kbd>Strg</kbd>+<kbd>F</kbd> |
+| Einstellungen | <kbd>Strg</kbd>+<kbd>,</kbd> |
 | Schrift größer / kleiner / normal | <kbd>Strg</kbd>+<kbd>+</kbd> / <kbd>Strg</kbd>+<kbd>−</kbd> / <kbd>Strg</kbd>+<kbd>0</kbd> |
 | Vollbild an / aus | <kbd>F11</kbd> (raus auch mit <kbd>Esc</kbd>) |
 | Beenden | <kbd>Strg</kbd>+<kbd>Q</kbd> |
@@ -281,7 +292,7 @@ Führe den Befehl aus, den der Installer nennt, und starte danach `./install.sh`
 <details>
 <summary><b>Feder zeigt die falsche Sprache</b></summary>
 
-Feder richtet sich nach `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` und `LANG`. Zum Überschreiben: Hauptmenü → **Sprache**, danach Feder neu starten.
+Feder richtet sich nach `LANGUAGE`, `LC_ALL`, `LC_MESSAGES` und `LANG`. Zum Überschreiben: Hauptmenü → **Einstellungen** → **Sprache**, danach Feder neu starten.
 </details>
 
 ## Projektstruktur
@@ -315,6 +326,19 @@ Feder/
 - Mermaid macht die Installation rund 5,8 MB größer. Geladen wird es erst, wenn ein Dokument ein Diagramm enthält.
 - Interaktive Mermaid-Funktionen (Klick-Links, Tooltips) sind aus Sicherheitsgründen abgeschaltet (`securityLevel: strict`).
 - Getestet mit libadwaita 1.5, GTK 4.14, WebKitGTK 2.52 und pandoc 3.1 unter Ubuntu 24.04, ausgelegt für libadwaita 1.4 und neuer. Die Fedora-Paketnamen sind auf Fedora selbst noch nicht getestet.
+
+## Roadmap
+
+Ideen für kommende Versionen, ohne Termine und ohne feste Reihenfolge:
+
+- **Rechtschreibprüfung**
+- **Eigene Formatvorlagen** für den Export nach Word und ODT
+- **Entwürfe für neue Dokumente**: automatisches Speichern auch für noch nie gespeicherte Dokumente, sicher aufbewahrt bis zum ersten Speichern
+- **Gliederung**: eine Übersicht aller Überschriften zum Springen
+- **Cursorposition pro Datei**: Jede zuletzt geöffnete Datei öffnet sich dort, wo du aufgehört hast
+- **Liste leeren** bei „Zuletzt geöffnet“
+
+Vorschläge sind als [Issue](https://github.com/netlusche/Feder/issues) willkommen.
 
 ## Lizenz
 
