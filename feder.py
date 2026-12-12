@@ -26,10 +26,12 @@ from gi.repository import Adw, Gdk, Gio, GLib, GObject, Gtk, GtkSource, WebKit  
 
 APP_ID = "io.github.netlusche.Feder"
 APP_NAME = "Feder"
-VERSION = "1.2.0"
+VERSION = "1.3.0"
 HERE = os.path.dirname(os.path.realpath(__file__))
 CONFIG_PATH = os.path.join(GLib.get_user_config_dir(), "feder", "config.json")
 WORDS_PER_MINUTE = 200
+RECENT_MAX = 8
+AUTOSAVE_DELAY_MS = 2000
 
 
 # --------------------------------------------------------------------------- Sprache (gettext)
@@ -178,7 +180,10 @@ QUOTE = re.compile(r"^(\s*>\s?)")
 
 def load_config():
     cfg = {"font_size": 13, "view_mode": "split", "welcomed": False, "last_dir": None,
-           "width": 1180, "height": 780, "language": "system"}
+           "width": 1180, "height": 780, "language": "system",
+           "recent": [], "last_file": None, "last_cursor": 0,
+           "goal_enabled": False, "goal_words": 1000, "goal_mode": "document",
+           "autosave": True}
     try:
         with open(CONFIG_PATH, encoding="utf-8") as f:
             cfg.update(json.load(f))
@@ -874,6 +879,11 @@ textview.feder-editor > text { background-color: transparent; }
 .statusbar .fmt-sep { min-width: 1px; margin: 6px 4px; background: alpha(currentColor, 0.15); }
 .statusbar .fmt-letter { font-size: 1.05em; font-family: "Cantarell", "Inter", sans-serif; }
 .statusbar .stats-btn { padding: 2px 8px; }
+.statusbar levelbar.goal-bar { min-width: 60px; }
+.statusbar levelbar.goal-bar trough, .statusbar levelbar.goal-bar block { min-height: 4px; border-radius: 99px; }
+.statusbar levelbar.goal-bar block.low { background-color: alpha(@error_bg_color, 0.55); }
+.statusbar levelbar.goal-bar block.high { background-color: @warning_bg_color; }
+.statusbar levelbar.goal-bar block.full { background-color: @success_bg_color; }
 .preview-pane { border-left: 1px solid alpha(currentColor, 0.08); }
 """
 
@@ -938,12 +948,26 @@ class FederWindow(Adw.ApplicationWindow):
         self.pill_hem = Gtk.Label(label="HEMINGWAY", css_classes=["mode-pill", "hemingway"], visible=False)
         self.pos_label = Gtk.Label(css_classes=["dim-label", "numeric"])
         self.stats_label = Gtk.Label(css_classes=["dim-label", "numeric"])
-        self.stats_button = Gtk.Button(child=self.stats_label, css_classes=["flat", "stats-btn"],
+        # Fortschritt zum Wortziel, nur sichtbar, wenn das Ziel eingeschaltet ist
+        self.goal_bar = Gtk.LevelBar(css_classes=["goal-bar"], valign=Gtk.Align.CENTER, visible=False)
+        # Ampel: bis unter 50 % gedämpftes Rot (low), bis unter 100 % Gelb (high), dann Grün (full)
+        self.goal_bar.add_offset_value(Gtk.LEVEL_BAR_OFFSET_LOW, 0.4999)
+        self.goal_bar.add_offset_value(Gtk.LEVEL_BAR_OFFSET_HIGH, 0.9999)
+        stats_box = Gtk.Box(spacing=8)
+        stats_box.append(self.stats_label)
+        stats_box.append(self.goal_bar)
+        self.stats_button = Gtk.Button(child=stats_box, css_classes=["flat", "stats-btn"],
                                        tooltip_text=_("Words, characters and reading time"))
         self.stats_button.connect("clicked", self._cycle_stats)
         self._stats_compact = False
         self._stats_index = 0
         self._stats = (0, 0, 0)
+        self._bar_level = 0
+        self._session_base = 0
+        self._goal_reached = False
+        self._autosave_src = 0
+        self._autosave_failed = False
+        self._flash_src = 0
         status = Gtk.Box(spacing=8, css_classes=["statusbar"])
         status.append(self.format_revealer)
         right = Gtk.Box(spacing=8, hexpand=True, halign=Gtk.Align.END)
@@ -970,10 +994,9 @@ class FederWindow(Adw.ApplicationWindow):
 
         menu = Gio.Menu()
         sec = Gio.Menu()
-        sec.append(_("New"), "win.new")
-        sec.append(_("Open …"), "win.open")
-        sec.append(_("Save"), "win.save")
-        sec.append(_("Save As …"), "win.save-as")
+        self.file_section = sec
+        self.recent_menu = Gio.Menu()
+        self._rebuild_file_section()
         menu.append_section(None, sec)
         exp = Gio.Menu()
         for key, (label, _ext) in EXPORTS.items():
@@ -982,13 +1005,9 @@ class FederWindow(Adw.ApplicationWindow):
         sec2 = Gio.Menu()
         sec2.append(_("Search"), "win.find")
         sec2.append(_("Full Screen"), "win.fullscreen")
-        langs = Gio.Menu()
-        langs.append(_("System Default"), "win.language::system")
-        langs.append("Deutsch", "win.language::de")
-        langs.append("English", "win.language::en")
-        sec2.append_submenu(_("Language"), langs)
         menu.append_section(None, sec2)
         sec3 = Gio.Menu()
+        sec3.append(_("Preferences"), "win.preferences")
         sec3.append(_("Show Introduction"), "win.welcome")
         sec3.append(_("Keyboard Shortcuts"), "win.shortcuts")
         sec3.append(_("About Feder"), "app.about")
@@ -1043,6 +1062,7 @@ class FederWindow(Adw.ApplicationWindow):
             self.editor.set_text(welcome_text())
             self.cfg["welcomed"] = True
             save_config(self.cfg)
+        self._start_session()
         self._update_title()
         self._update_pos()
         self._schedule_render(0)
@@ -1063,6 +1083,7 @@ class FederWindow(Adw.ApplicationWindow):
 
         add("new", lambda *_: self._guard(self._new), ["<primary>n"])
         add("open", lambda *_: self._guard(self._open_dialog), ["<primary>o"])
+        add("open-recent", lambda _a, v: self._open_recent(v.get_string()), param="s")
         add("save", lambda *_: self.save(), ["<primary>s"])
         add("save-as", lambda *_: self.save(force_dialog=True), ["<primary><shift>s"])
         add("export", lambda _a, v: self.export(v.get_string()), param="s")
@@ -1094,6 +1115,7 @@ class FederWindow(Adw.ApplicationWindow):
         add("zoom-out", lambda *_: self._zoom(-1), ["<primary>minus", "<primary>KP_Subtract"])
         add("zoom-reset", lambda *_: self._zoom(0), ["<primary>0"])
         add("shortcuts", lambda *_: self._show_shortcuts(), ["<primary>question"])
+        add("preferences", lambda *_: self._show_preferences(), ["<primary>comma"])
         add("welcome", lambda *_: self._guard(self._show_welcome))
         self.act_lang = add("language", self._on_language, param="s",
                             state=GLib.Variant("s", self.cfg.get("language", "system")))
@@ -1148,6 +1170,7 @@ class FederWindow(Adw.ApplicationWindow):
 
     def _set_bar_level(self, level):
         """0 = breit, 1 = kompakte Statistik, 2 = zusätzlich ohne Einfügen-Gruppe und Position."""
+        self._bar_level = level
         self._stats_compact = level >= 1
         self.format_groups[2].set_visible(level < 2)
         self.pos_label.set_visible(level < 2)
@@ -1164,11 +1187,50 @@ class FederWindow(Adw.ApplicationWindow):
                  ngettext("{n} character", "{n} characters", chars).format(n=num(chars)),
                  _("{n} min read").format(n=minutes)]
         if self._stats_compact:
-            self.stats_label.set_label(parts[self._stats_index])
-            self.stats_button.set_tooltip_text(_("Click to switch between words, characters and reading time"))
+            tip = _("Click to switch between words, characters and reading time")
         else:
-            self.stats_label.set_label("  ·  ".join(parts))
-            self.stats_button.set_tooltip_text(_("Words, characters and reading time"))
+            tip = _("Words, characters and reading time")
+
+        goal_on = bool(self.cfg.get("goal_enabled"))
+        if goal_on:
+            goal = self._goal_words()
+            done = self._goal_progress(words)
+            parts[0] = ngettext("{n} / {goal} word", "{n} / {goal} words", goal).format(
+                n=num(done), goal=num(goal))
+            if self.cfg.get("goal_mode") == "session":
+                tip += "\n" + _("Writing goal: {goal} new words in this session").format(goal=num(goal))
+            else:
+                tip += "\n" + _("Writing goal: {goal} words in this document").format(goal=num(goal))
+            self.goal_bar.set_value(min(1.0, done / goal))
+            if done >= goal and not self._goal_reached:
+                self._goal_reached = True
+                self.toast(_("Goal reached: {goal} words").format(goal=num(goal)))
+        self.goal_bar.set_visible(goal_on and self._bar_level < 2)
+        self.stats_label.set_label(parts[self._stats_index] if self._stats_compact else "  ·  ".join(parts))
+        self.stats_button.set_tooltip_text(tip)
+
+    # ---------------------------------------------------------------- Wortziel
+    def _goal_words(self):
+        try:
+            return max(50, min(100000, int(self.cfg.get("goal_words") or 1000)))
+        except (TypeError, ValueError):
+            return 1000
+
+    def _goal_progress(self, words):
+        if self.cfg.get("goal_mode") == "session":
+            return max(0, words - self._session_base)
+        return words
+
+    def _start_session(self):
+        """Neues, geöffnetes oder wiederhergestelltes Dokument: Sitzung beginnt hier."""
+        self._update_stats(self.editor.get_text())
+        self._session_base = self._stats[0]
+        self._goal_reached = self._goal_progress(self._stats[0]) >= self._goal_words()
+
+    def _on_goal_settings_changed(self):
+        # Ein bereits erreichtes Ziel nicht sofort erneut melden
+        self._goal_reached = self._goal_progress(self._stats[0]) >= self._goal_words()
+        self._show_stats()
 
     def _choose_image(self):
         store = Gio.ListStore.new(Gtk.FileFilter)
@@ -1207,6 +1269,73 @@ class FederWindow(Adw.ApplicationWindow):
         target = lang if lang in SUPPORTED_LANGS else system_language()
         t = translation_for(target) if target != "en" else gettext.NullTranslations()
         self.toast(t.gettext("Restart Feder to switch the language."))
+
+    def _show_preferences(self):
+        cls = getattr(Adw, "PreferencesDialog", None)  # libadwaita 1.5+
+        dlg = cls(title=_("Preferences")) if cls else Adw.PreferencesWindow(
+            transient_for=self, modal=True, title=_("Preferences"))
+        page = Adw.PreferencesPage()
+
+        # Sprache
+        codes = ["system", "de", "en"]
+        lang_row = Adw.ComboRow(title=_("Interface language"), subtitle=_("Takes effect after a restart"),
+                                model=Gtk.StringList.new([_("System Default"), "Deutsch", "English"]))
+        cur = self.cfg.get("language", "system")
+        lang_row.set_selected(codes.index(cur) if cur in codes else 0)
+        lang_row.connect("notify::selected", lambda r, _p: self.act_lang.change_state(
+            GLib.Variant("s", codes[r.get_selected()])))
+        lang_group = Adw.PreferencesGroup(title=_("Language"))
+        lang_group.add(lang_row)
+        page.add(lang_group)
+
+        # Speichern
+        auto_row = Adw.SwitchRow(title=_("Save automatically"),
+                                 subtitle=_("Documents that have a file are saved shortly after you stop typing"),
+                                 active=bool(self.cfg.get("autosave")))
+
+        def autosave_changed(row, _p):
+            self.cfg["autosave"] = row.get_active()
+            save_config(self.cfg)
+            if row.get_active():
+                self._autosave()  # offene Änderungen gleich sichern
+            else:
+                self._cancel_autosave()
+        auto_row.connect("notify::active", autosave_changed)
+        save_group = Adw.PreferencesGroup(title=_("Saving"))
+        save_group.add(auto_row)
+        page.add(save_group)
+
+        # Schreibziel
+        goal_switch = Adw.SwitchRow(title=_("Show word goal"),
+                                    subtitle=_("Progress appears next to the word count"),
+                                    active=bool(self.cfg.get("goal_enabled")))
+        goal_spin = Adw.SpinRow.new_with_range(50, 100000, 50)
+        goal_spin.set_title(_("Goal in words"))
+        goal_spin.set_value(self._goal_words())
+        modes = ["document", "session"]
+        mode_row = Adw.ComboRow(title=_("Count"),
+                                subtitle=_("A session starts when you open or create a document"),
+                                model=Gtk.StringList.new([_("Whole document"), _("This session")]))
+        mode_row.set_selected(1 if self.cfg.get("goal_mode") == "session" else 0)
+        for row in (goal_spin, mode_row):
+            goal_switch.bind_property("active", row, "sensitive", GObject.BindingFlags.SYNC_CREATE)
+
+        def changed(key, value):
+            if self.cfg.get(key) == value:
+                return
+            self.cfg[key] = value
+            save_config(self.cfg)
+            self._on_goal_settings_changed()
+        goal_switch.connect("notify::active", lambda r, _p: changed("goal_enabled", r.get_active()))
+        goal_spin.connect("notify::value", lambda r, _p: changed("goal_words", int(r.get_value())))
+        mode_row.connect("notify::selected", lambda r, _p: changed("goal_mode", modes[r.get_selected()]))
+        goal_group = Adw.PreferencesGroup(title=_("Writing Goal"))
+        for row in (goal_switch, goal_spin, mode_row):
+            goal_group.add(row)
+        page.add(goal_group)
+
+        dlg.add(page)
+        dlg.present(self) if cls else dlg.present()
 
     def _on_view_mode(self, act, value):
         self._set_view_mode(value.get_string())
@@ -1277,6 +1406,7 @@ class FederWindow(Adw.ApplicationWindow):
     # ---------------------------------------------------------------- Rendering & Statistik
     def _on_changed(self, *_):
         self._schedule_render(250)
+        self._schedule_autosave()
 
     def _schedule_render(self, delay):
         if self._render_src:
@@ -1286,9 +1416,7 @@ class FederWindow(Adw.ApplicationWindow):
     def _render(self):
         self._render_src = 0
         text = self.editor.get_text()
-        words = count_words(text)
-        minutes = max(1, round(words / WORDS_PER_MINUTE)) if words else 0
-        self._stats = (words, len(text), minutes)
+        self._update_stats(text)
         self._show_stats()
         if not self.preview_box.get_visible():
             return False
@@ -1298,6 +1426,11 @@ class FederWindow(Adw.ApplicationWindow):
         self._rendering = True
         self.renderer.render_async(text, self._doc_dir(), self._on_rendered)
         return False
+
+    def _update_stats(self, text):
+        words = count_words(text)
+        minutes = max(1, round(words / WORDS_PER_MINUTE)) if words else 0
+        self._stats = (words, len(text), minutes)
 
     def _on_rendered(self, body):
         self._rendering = False
@@ -1364,8 +1497,8 @@ class FederWindow(Adw.ApplicationWindow):
         self.set_title(f"{name} – {APP_NAME}")
 
     def _guard(self, then):
-        """Bei ungespeicherten Änderungen erst nachfragen."""
-        if not self.editor.buffer.get_modified():
+        """Bei ungespeicherten Änderungen erst automatisch speichern oder nachfragen."""
+        if not self.editor.buffer.get_modified() or self._save_now_if_auto():
             then()
             return
         self._ask_unsaved(then)
@@ -1396,6 +1529,7 @@ class FederWindow(Adw.ApplicationWindow):
     def _show_welcome(self):
         self.file = None
         self.editor.set_text(welcome_text())
+        self._start_session()
         self.preview.reload_shell(None)
         self._update_title()
         self._schedule_render(0)
@@ -1403,6 +1537,7 @@ class FederWindow(Adw.ApplicationWindow):
     def _new(self):
         self.file = None
         self.editor.set_text("")
+        self._start_session()
         self.preview.reload_shell(None)
         self._update_title()
         self._schedule_render(0)
@@ -1449,15 +1584,72 @@ class FederWindow(Adw.ApplicationWindow):
                 text = fh.read()
         except (OSError, UnicodeDecodeError, TypeError) as exc:
             self.toast(_("Could not open the file: {error}").format(error=exc))
-            return
+            return False
         self.file = gfile
         self.editor.set_text(text)
+        self._start_session()
         self.cfg["last_dir"] = os.path.dirname(gfile.get_path())
+        self._remember_recent(gfile.get_path())
         save_config(self.cfg)
         Gtk.RecentManager.get_default().add_item(gfile.get_uri())
         self.preview.reload_shell(self._doc_dir())
         self._update_title()
         self._schedule_render(0)
+        return True
+
+    # ---------------------------------------------------------------- Zuletzt geöffnet
+    def _rebuild_file_section(self):
+        """Datei-Abschnitt im Hauptmenü, „Zuletzt geöffnet“ nur, wenn es Einträge gibt."""
+        recent = [p for p in self.cfg.get("recent", []) if os.path.isfile(p)]
+        names = [os.path.basename(p) for p in recent]
+        home = GLib.get_home_dir()
+        self.recent_menu.remove_all()
+        for path, name in zip(recent, names):
+            label = name
+            if names.count(name) > 1:
+                label = f"{name} — {os.path.dirname(path).replace(home, '~', 1)}"
+            # Unterstriche wären sonst Mnemonics
+            item = Gio.MenuItem.new(label.replace("_", "__"), None)
+            item.set_action_and_target_value("win.open-recent", GLib.Variant("s", path))
+            self.recent_menu.append_item(item)
+        sec = self.file_section
+        sec.remove_all()
+        sec.append(_("New"), "win.new")
+        sec.append(_("Open …"), "win.open")
+        if recent:
+            sec.append_submenu(_("Open Recent"), self.recent_menu)
+        sec.append(_("Save"), "win.save")
+        sec.append(_("Save As …"), "win.save-as")
+
+    def _remember_recent(self, path):
+        others = [p for p in self.cfg.get("recent", []) if p != path]
+        self.cfg["recent"] = [path] + others[:RECENT_MAX - 1]
+        self._rebuild_file_section()
+
+    def _open_recent(self, path):
+        if not os.path.isfile(path):
+            self.cfg["recent"] = [p for p in self.cfg.get("recent", []) if p != path]
+            save_config(self.cfg)
+            self._rebuild_file_section()
+            self.toast(_("File not found: {name}").format(name=os.path.basename(path)))
+            return
+        self._guard(lambda: self.load_file(Gio.File.new_for_path(path)))
+
+    def restore_last_session(self):
+        """Beim Start ohne Datei: zuletzt bearbeitete Datei mit Cursorposition öffnen."""
+        path = self.cfg.get("last_file")
+        if not path or not os.path.isfile(path):
+            return
+        if not self.load_file(Gio.File.new_for_path(path)):
+            return
+        buf = self.editor.buffer
+        try:
+            off = int(self.cfg.get("last_cursor") or 0)
+        except (TypeError, ValueError):
+            off = 0
+        off = max(0, min(off, buf.get_char_count()))
+        buf.place_cursor(buf.get_iter_at_offset(off))
+        self.editor.scroll_to_mark(buf.get_insert(), 0.0, True, 0.0, 0.5)
 
     def save(self, force_dialog=False, after=None):
         if self.file and not force_dialog:
@@ -1484,21 +1676,71 @@ class FederWindow(Adw.ApplicationWindow):
             self._write(f, after)
         dlg.save(self, None, done)
 
-    def _write(self, gfile, after=None):
+    def _write(self, gfile, after=None, quiet=False):
+        """quiet = automatisches Speichern: kein Toast, keine Config-/Listenpflege."""
         try:
             with open(gfile.get_path(), "w", encoding="utf-8") as fh:
                 fh.write(self.editor.get_text())
         except OSError as exc:
-            self.toast(_("Saving failed: {error}").format(error=exc))
-            return
+            # Beim automatischen Speichern den Fehler nur einmal melden
+            if not (quiet and self._autosave_failed):
+                self.toast(_("Saving failed: {error}").format(error=exc))
+            self._autosave_failed = quiet
+            return False
+        self._autosave_failed = False
         self.editor.buffer.set_modified(False)
-        self.cfg["last_dir"] = os.path.dirname(gfile.get_path())
-        save_config(self.cfg)
-        Gtk.RecentManager.get_default().add_item(gfile.get_uri())
-        self._update_title()
-        self.toast(_("Saved: {name}").format(name=gfile.get_basename()))
+        if quiet:
+            self._flash_subtitle(_("Saved automatically"))
+        else:
+            self.cfg["last_dir"] = os.path.dirname(gfile.get_path())
+            self._remember_recent(gfile.get_path())
+            save_config(self.cfg)
+            Gtk.RecentManager.get_default().add_item(gfile.get_uri())
+            self._update_title()
+            self.toast(_("Saved: {name}").format(name=gfile.get_basename()))
         if after:
             after()
+        return True
+
+    # ---------------------------------------------------------------- Automatisch speichern
+    def _autosave_ready(self):
+        return bool(self.cfg.get("autosave")) and self.file is not None and self.file.get_path() is not None
+
+    def _schedule_autosave(self):
+        # "modified" ist beim Signal "changed" noch nicht gesetzt, _autosave prüft es beim Auslösen
+        self._cancel_autosave()
+        if self._autosave_ready():
+            self._autosave_src = GLib.timeout_add(AUTOSAVE_DELAY_MS, self._autosave)
+
+    def _cancel_autosave(self):
+        if self._autosave_src:
+            GLib.source_remove(self._autosave_src)
+            self._autosave_src = 0
+
+    def _autosave(self):
+        self._autosave_src = 0
+        if self._autosave_ready() and self.editor.buffer.get_modified():
+            self._write(self.file, quiet=True)
+        return GLib.SOURCE_REMOVE
+
+    def _save_now_if_auto(self):
+        """Vor Wechsel oder Schließen. True, wenn danach keine Änderungen mehr offen sind."""
+        self._cancel_autosave()
+        if self._autosave_ready() and self.editor.buffer.get_modified():
+            return self._write(self.file, quiet=True)
+        return not self.editor.buffer.get_modified()
+
+    def _flash_subtitle(self, text):
+        """Untertitel kurz ersetzen, danach wieder den Ordner zeigen."""
+        if self._flash_src:
+            GLib.source_remove(self._flash_src)
+        self.title.set_subtitle(text)
+
+        def back():
+            self._flash_src = 0
+            self._update_title()
+            return GLib.SOURCE_REMOVE
+        self._flash_src = GLib.timeout_add(2000, back)
 
     def _suggest_name(self):
         if self.file:
@@ -1675,7 +1917,7 @@ class FederWindow(Adw.ApplicationWindow):
                 (_("Task list / Quote"), _("Ctrl+Shift+O / Q")), (_("Image / Table"), _("Ctrl+Shift+I / T")),
                 (_("Code block"), _("Ctrl+Alt+C")), (_("Diagram (Mermaid)"), _("Ctrl+Shift+M")),
                 (_("Link"), _("Ctrl+K")), (_("Heading 1 to 3"), _("Ctrl+1 / 2 / 3")),
-                (_("Search"), _("Ctrl+F")),
+                (_("Search"), _("Ctrl+F")), (_("Preferences"), _("Ctrl+,")),
                 (_("Font larger / smaller / normal"), _("Ctrl++ / Ctrl+- / Ctrl+0")), (_("Full Screen"), "F11")]
         body = "\n".join(f"{a}:  {b}" for a, b in rows)
         cls = getattr(Adw, "AlertDialog", None)
@@ -1687,10 +1929,21 @@ class FederWindow(Adw.ApplicationWindow):
     def _on_close_request(self, *_):
         if not self.is_fullscreen() and not self.is_maximized():
             self.cfg["width"], self.cfg["height"] = self.get_width(), self.get_height()
+        if self.file and self.file.get_path():
+            buf = self.editor.buffer
+            self.cfg["last_file"] = self.file.get_path()
+            self.cfg["last_cursor"] = buf.get_iter_at_mark(buf.get_insert()).get_offset()
+        else:
+            self.cfg["last_file"] = None
+            self.cfg["last_cursor"] = 0
         save_config(self.cfg)
-        if self.editor.buffer.get_modified():
+        if self.editor.buffer.get_modified() and not self._save_now_if_auto():
             self._ask_unsaved(lambda: (self.editor.buffer.set_modified(False), self.close()))
             return True
+        self._cancel_autosave()
+        if self._flash_src:
+            GLib.source_remove(self._flash_src)
+            self._flash_src = 0
         return False
 
 
@@ -1719,7 +1972,11 @@ class FederApp(Adw.Application):
         return win
 
     def do_activate(self):
-        self._window().present()
+        is_new = self.get_active_window() is None
+        win = self._window()
+        if is_new:
+            win.restore_last_session()
+        win.present()
 
     def do_open(self, files, n_files, hint):
         win = self._window()

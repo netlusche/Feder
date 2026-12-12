@@ -6,9 +6,9 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Project-Id-Version: Feder 1.2.0\n"
+"Project-Id-Version: Feder 1.3.0\n"
 "Report-Msgid-Bugs-To: https://github.com/netlusche/Feder/issues\n"
-"POT-Creation-Date: 2026-12-06 22:07+0100\n"
+"POT-Creation-Date: 2026-12-12 20:45+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -18,568 +18,663 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 
-#: feder.py:107
+#: feder.py:109
 msgid "HTML page"
 msgstr ""
 
-#: feder.py:108
+#: feder.py:110
 msgid "Word document"
 msgstr ""
 
-#: feder.py:109
+#: feder.py:111
 msgid "LibreOffice document"
 msgstr ""
 
-#: feder.py:110
+#: feder.py:112
 msgid "PDF document"
 msgstr ""
 
-#: feder.py:167
+#: feder.py:168
 msgid "Drawing diagram …"
 msgstr ""
 
-#: feder.py:167
+#: feder.py:168
 msgid "Diagram error"
 msgstr ""
 
-#: feder.py:168
+#: feder.py:169
 msgid "The Mermaid library is missing. Please reinstall Feder."
 msgstr ""
 
-#: feder.py:267
+#: feder.py:275
 msgid "plain text"
 msgstr ""
 
-#: feder.py:278 feder.py:285
+#: feder.py:286 feder.py:293
 #, python-brace-format
 msgid "pandoc error: {message}"
 msgstr ""
 
-#: feder.py:426
+#: feder.py:434
 msgid "text"
 msgstr ""
 
-#: feder.py:447
+#: feder.py:455
 msgid "link text"
 msgstr ""
 
-#: feder.py:560
+#: feder.py:568
 #, python-brace-format
 msgid "Column {n}"
 msgstr ""
 
-#: feder.py:601
+#: feder.py:609
 msgid "Idea"
 msgstr ""
 
-#: feder.py:601
+#: feder.py:609
 msgid "Worth it?"
 msgstr ""
 
-#: feder.py:601
+#: feder.py:609
 msgid "Yes"
 msgstr ""
 
-#: feder.py:601
+#: feder.py:609
 msgid "Write"
 msgstr ""
 
-#: feder.py:601
+#: feder.py:609
 msgid "No"
 msgstr ""
 
-#: feder.py:602
+#: feder.py:610
 msgid "Coffee"
 msgstr ""
 
-#: feder.py:621
+#: feder.py:629
 msgid "image description"
 msgstr ""
 
-#: feder.py:737
+#: feder.py:745
 msgid "Preview"
 msgstr ""
 
-#: feder.py:771
+#: feder.py:779
 msgid "The preview appears here as soon as you start writing."
 msgstr ""
 
-#: feder.py:835
+#: feder.py:843
 msgid "Drawing the diagrams took too long."
 msgstr ""
 
-#: feder.py:906
+#: feder.py:919
 msgid "Search in text …"
 msgstr ""
 
-#: feder.py:934
+#: feder.py:947
 msgid "FOCUS"
 msgstr ""
 
-#: feder.py:939 feder.py:1168
+#: feder.py:960 feder.py:1192
 msgid "Words, characters and reading time"
 msgstr ""
 
-#: feder.py:958
+#: feder.py:985
 msgid "Open (Ctrl+O)"
 msgstr ""
 
-#: feder.py:961
+#: feder.py:988
 msgid "Save (Ctrl+S)"
 msgstr ""
 
-#: feder.py:964
+#: feder.py:991
 msgid "New (Ctrl+N)"
 msgstr ""
 
-#: feder.py:970
-msgid "New"
-msgstr ""
-
-#: feder.py:971
-msgid "Open …"
-msgstr ""
-
-#: feder.py:972 feder.py:1379
-msgid "Save"
-msgstr ""
-
-#: feder.py:973
-msgid "Save As …"
-msgstr ""
-
-#: feder.py:978
+#: feder.py:1004
 msgid "Export As"
 msgstr ""
 
-#: feder.py:980 feder.py:1675
+#: feder.py:1006 feder.py:1920
 msgid "Search"
 msgstr ""
 
-#: feder.py:981 feder.py:1676
+#: feder.py:1007 feder.py:1921
 msgid "Full Screen"
 msgstr ""
 
-#: feder.py:983
-msgid "System Default"
+#: feder.py:1010 feder.py:1275 feder.py:1276 feder.py:1920
+msgid "Preferences"
 msgstr ""
 
-#: feder.py:986
-msgid "Language"
-msgstr ""
-
-#: feder.py:989
+#: feder.py:1011
 msgid "Show Introduction"
 msgstr ""
 
-#: feder.py:990 feder.py:1679 feder.py:1680
+#: feder.py:1012 feder.py:1924 feder.py:1925
 msgid "Keyboard Shortcuts"
 msgstr ""
 
-#: feder.py:991
+#: feder.py:1013
 msgid "About Feder"
 msgstr ""
 
-#: feder.py:994
+#: feder.py:1016
 msgid "Main Menu"
 msgstr ""
 
-#: feder.py:997
+#: feder.py:1019
 msgid "Export (Ctrl+E)"
 msgstr ""
 
-#: feder.py:1002
+#: feder.py:1024
 msgid "Editor Only"
 msgstr ""
 
-#: feder.py:1003
+#: feder.py:1025
 msgid "Editor and Preview"
 msgstr ""
 
-#: feder.py:1004
+#: feder.py:1026
 msgid "Preview Only"
 msgstr ""
 
-#: feder.py:1006
+#: feder.py:1028
 msgid "View (Ctrl+P switches)"
 msgstr ""
 
-#: feder.py:1008
+#: feder.py:1030
 msgid "Hemingway mode: no deleting (Ctrl+Shift+H)"
 msgstr ""
 
-#: feder.py:1010
+#: feder.py:1032
 msgid "Focus mode (Ctrl+D)"
 msgstr ""
 
-#: feder.py:1077
+#: feder.py:1101
 msgid "code"
 msgstr ""
 
-#: feder.py:1100
+#: feder.py:1125
 msgid "Bold (Ctrl+B)"
 msgstr ""
 
-#: feder.py:1101
+#: feder.py:1126
 msgid "Italic (Ctrl+I)"
 msgstr ""
 
-#: feder.py:1102
+#: feder.py:1127
 msgid "Strikethrough (Ctrl+Shift+X)"
 msgstr ""
 
-#: feder.py:1103
+#: feder.py:1128
 msgid "Heading (Ctrl+1, 2, 3)"
 msgstr ""
 
-#: feder.py:1104
+#: feder.py:1129
 msgid "Bulleted list (Ctrl+Shift+L)"
 msgstr ""
 
-#: feder.py:1105
+#: feder.py:1130
 msgid "Numbered list (Ctrl+Shift+N)"
 msgstr ""
 
-#: feder.py:1106
+#: feder.py:1131
 msgid "Task list (Ctrl+Shift+O)"
 msgstr ""
 
-#: feder.py:1107
+#: feder.py:1132
 msgid "Quote (Ctrl+Shift+Q)"
 msgstr ""
 
-#: feder.py:1108
+#: feder.py:1133
 msgid "Link (Ctrl+K)"
 msgstr ""
 
-#: feder.py:1109
+#: feder.py:1134
 msgid "Insert image (Ctrl+Shift+I)"
 msgstr ""
 
-#: feder.py:1110
+#: feder.py:1135
 msgid "Insert table (Ctrl+Shift+T)"
 msgstr ""
 
-#: feder.py:1111
+#: feder.py:1136
 msgid "Code block (Ctrl+Alt+C)"
 msgstr ""
 
-#: feder.py:1112
+#: feder.py:1137
 msgid "Insert diagram, Mermaid (Ctrl+Shift+M)"
 msgstr ""
 
-#: feder.py:1124
+#: feder.py:1149
 #, python-brace-format
 msgid "Heading {n}"
 msgstr ""
 
-#: feder.py:1160
+#: feder.py:1186
 #, python-brace-format
 msgid "{n} word"
 msgid_plural "{n} words"
 msgstr[0] ""
 msgstr[1] ""
 
-#: feder.py:1161
+#: feder.py:1187
 #, python-brace-format
 msgid "{n} character"
 msgid_plural "{n} characters"
 msgstr[0] ""
 msgstr[1] ""
 
-#: feder.py:1162
+#: feder.py:1188
 #, python-brace-format
 msgid "{n} min read"
 msgstr ""
 
-#: feder.py:1165
+#: feder.py:1190
 msgid "Click to switch between words, characters and reading time"
 msgstr ""
 
-#: feder.py:1172
+#: feder.py:1198
+#, python-brace-format
+msgid "{n} / {goal} word"
+msgid_plural "{n} / {goal} words"
+msgstr[0] ""
+msgstr[1] ""
+
+#: feder.py:1201
+#, python-brace-format
+msgid "Writing goal: {goal} new words in this session"
+msgstr ""
+
+#: feder.py:1203
+#, python-brace-format
+msgid "Writing goal: {goal} words in this document"
+msgstr ""
+
+#: feder.py:1207
+#, python-brace-format
+msgid "Goal reached: {goal} words"
+msgstr ""
+
+#: feder.py:1237
 msgid "Images"
 msgstr ""
 
-#: feder.py:1177
+#: feder.py:1242
 msgid "Insert Image"
 msgstr ""
 
-#: feder.py:1193
+#: feder.py:1258
 msgid ""
 "Tip: Save the document first, then the image path becomes relative and "
 "portable."
 msgstr ""
 
-#: feder.py:1206
+#: feder.py:1271
 msgid "Restart Feder to switch the language."
 msgstr ""
 
-#: feder.py:1246
-msgid "Hemingway mode on: deleting is disabled. Only forward!"
+#: feder.py:1281
+msgid "Interface language"
 msgstr ""
 
-#: feder.py:1247
-msgid "Hemingway mode off: you can delete again."
+#: feder.py:1281
+msgid "Takes effect after a restart"
 msgstr ""
 
-#: feder.py:1254
-msgid "Hemingway mode: deleting is disabled. Just keep writing."
+#: feder.py:1282
+msgid "System Default"
+msgstr ""
+
+#: feder.py:1287
+msgid "Language"
+msgstr ""
+
+#: feder.py:1292
+msgid "Save automatically"
+msgstr ""
+
+#: feder.py:1293
+msgid "Documents that have a file are saved shortly after you stop typing"
+msgstr ""
+
+#: feder.py:1304
+msgid "Saving"
+msgstr ""
+
+#: feder.py:1309
+msgid "Show word goal"
+msgstr ""
+
+#: feder.py:1310
+msgid "Progress appears next to the word count"
 msgstr ""
 
 #: feder.py:1313
+msgid "Goal in words"
+msgstr ""
+
+#: feder.py:1316
+msgid "Count"
+msgstr ""
+
+#: feder.py:1317
+msgid "A session starts when you open or create a document"
+msgstr ""
+
+#: feder.py:1318
+msgid "Whole document"
+msgstr ""
+
+#: feder.py:1318
+msgid "This session"
+msgstr ""
+
+#: feder.py:1332
+msgid "Writing Goal"
+msgstr ""
+
+#: feder.py:1378
+msgid "Hemingway mode on: deleting is disabled. Only forward!"
+msgstr ""
+
+#: feder.py:1379
+msgid "Hemingway mode off: you can delete again."
+msgstr ""
+
+#: feder.py:1386
+msgid "Hemingway mode: deleting is disabled. Just keep writing."
+msgstr ""
+
+#: feder.py:1449
 #, python-brace-format
 msgid "Line {line}, Column {column}"
 msgstr ""
 
-#: feder.py:1325
+#: feder.py:1461
 msgid "no matches"
 msgstr ""
 
-#: feder.py:1326
+#: feder.py:1462
 #, python-brace-format
 msgid "{n} match"
 msgid_plural "{n} matches"
 msgstr[0] ""
 msgstr[1] ""
 
-#: feder.py:1353 feder.py:1371 feder.py:1503 feder.py:1504
+#: feder.py:1489 feder.py:1507 feder.py:1748 feder.py:1749
 msgid "Untitled"
 msgstr ""
 
-#: feder.py:1360
+#: feder.py:1496
 msgid "Not saved yet"
 msgstr ""
 
-#: feder.py:1372
+#: feder.py:1508
 msgid "Save changes?"
-msgstr ""
-
-#: feder.py:1373
-#, python-brace-format
-msgid "“{name}” has unsaved changes. They will be lost if you don’t save them."
-msgstr ""
-
-#: feder.py:1377
-msgid "Cancel"
-msgstr ""
-
-#: feder.py:1378
-msgid "Discard"
-msgstr ""
-
-#: feder.py:1414
-msgid "All Files"
-msgstr ""
-
-#: feder.py:1430
-msgid "Open Markdown File"
-msgstr ""
-
-#: feder.py:1448
-#, python-brace-format
-msgid "Could not open the file: {error}"
-msgstr ""
-
-#: feder.py:1463 feder.py:1667
-msgid "Save As"
-msgstr ""
-
-#: feder.py:1489
-#, python-brace-format
-msgid "Saving failed: {error}"
-msgstr ""
-
-#: feder.py:1496
-#, python-brace-format
-msgid "Saved: {name}"
 msgstr ""
 
 #: feder.py:1509
 #, python-brace-format
+msgid "“{name}” has unsaved changes. They will be lost if you don’t save them."
+msgstr ""
+
+#: feder.py:1513
+msgid "Cancel"
+msgstr ""
+
+#: feder.py:1514
+msgid "Discard"
+msgstr ""
+
+#: feder.py:1515 feder.py:1621
+msgid "Save"
+msgstr ""
+
+#: feder.py:1552
+msgid "All Files"
+msgstr ""
+
+#: feder.py:1568
+msgid "Open Markdown File"
+msgstr ""
+
+#: feder.py:1586
+#, python-brace-format
+msgid "Could not open the file: {error}"
+msgstr ""
+
+#: feder.py:1617
+msgid "New"
+msgstr ""
+
+#: feder.py:1618
+msgid "Open …"
+msgstr ""
+
+#: feder.py:1620
+msgid "Open Recent"
+msgstr ""
+
+#: feder.py:1622
+msgid "Save As …"
+msgstr ""
+
+#: feder.py:1634
+#, python-brace-format
+msgid "File not found: {name}"
+msgstr ""
+
+#: feder.py:1658 feder.py:1912
+msgid "Save As"
+msgstr ""
+
+#: feder.py:1687
+#, python-brace-format
+msgid "Saving failed: {error}"
+msgstr ""
+
+#: feder.py:1693
+msgid "Saved automatically"
+msgstr ""
+
+#: feder.py:1700
+#, python-brace-format
+msgid "Saved: {name}"
+msgstr ""
+
+#: feder.py:1754
+#, python-brace-format
 msgid "Word and ODT export needs pandoc: {command}"
 msgstr ""
 
-#: feder.py:1512
+#: feder.py:1757
 #, python-brace-format
 msgid "Export as {format}"
 msgstr ""
 
-#: feder.py:1541
+#: feder.py:1786
 #, python-brace-format
 msgid "Export failed: {error}"
 msgstr ""
 
-#: feder.py:1543
+#: feder.py:1788
 #, python-brace-format
 msgid "Exported: {name}"
 msgstr ""
 
-#: feder.py:1545
+#: feder.py:1790
 msgid "Open"
 msgstr ""
 
-#: feder.py:1554
+#: feder.py:1799
 #, python-brace-format
 msgid "{n} diagram could not be drawn and stays as code."
 msgid_plural "{n} diagrams could not be drawn and stay as code."
 msgstr[0] ""
 msgstr[1] ""
 
-#: feder.py:1569
+#: feder.py:1814
 msgid "Creating PDF …"
 msgstr ""
 
-#: feder.py:1579 feder.py:1598
+#: feder.py:1824 feder.py:1843
 msgid "The diagrams could not be drawn."
 msgstr ""
 
-#: feder.py:1584 feder.py:1625
+#: feder.py:1829 feder.py:1870
 msgid "Drawing diagrams …"
 msgstr ""
 
-#: feder.py:1657
+#: feder.py:1902
 #, python-brace-format
 msgid "pandoc exit code {code}"
 msgstr ""
 
-#: feder.py:1667
+#: feder.py:1912
 msgid "New / Open / Save"
 msgstr ""
 
-#: feder.py:1667
+#: feder.py:1912
 msgid "Ctrl+N / Ctrl+O / Ctrl+S"
 msgstr ""
 
-#: feder.py:1667
+#: feder.py:1912
 msgid "Ctrl+Shift+S"
 msgstr ""
 
-#: feder.py:1668
+#: feder.py:1913
 msgid "Export"
 msgstr ""
 
-#: feder.py:1668
+#: feder.py:1913
 msgid "Ctrl+E"
 msgstr ""
 
-#: feder.py:1668
+#: feder.py:1913
 msgid "Switch view"
 msgstr ""
 
-#: feder.py:1668
+#: feder.py:1913
 msgid "Ctrl+P"
 msgstr ""
 
-#: feder.py:1668
+#: feder.py:1913
 msgid "Focus mode"
 msgstr ""
 
-#: feder.py:1668
+#: feder.py:1913
 msgid "Ctrl+D"
 msgstr ""
 
-#: feder.py:1669
+#: feder.py:1914
 msgid "Hemingway mode"
 msgstr ""
 
-#: feder.py:1669
+#: feder.py:1914
 msgid "Ctrl+Shift+H"
 msgstr ""
 
-#: feder.py:1670
+#: feder.py:1915
 msgid "Bold / Italic / Code"
 msgstr ""
 
-#: feder.py:1670
+#: feder.py:1915
 msgid "Ctrl+B / Ctrl+I / Ctrl+Shift+C"
 msgstr ""
 
-#: feder.py:1671
+#: feder.py:1916
 msgid "Strikethrough"
 msgstr ""
 
-#: feder.py:1671
+#: feder.py:1916
 msgid "Ctrl+Shift+X"
 msgstr ""
 
-#: feder.py:1671
+#: feder.py:1916
 msgid "Bulleted / Numbered"
 msgstr ""
 
-#: feder.py:1671
+#: feder.py:1916
 msgid "Ctrl+Shift+L / N"
 msgstr ""
 
-#: feder.py:1672
+#: feder.py:1917
 msgid "Task list / Quote"
 msgstr ""
 
-#: feder.py:1672
+#: feder.py:1917
 msgid "Ctrl+Shift+O / Q"
 msgstr ""
 
-#: feder.py:1672
+#: feder.py:1917
 msgid "Image / Table"
 msgstr ""
 
-#: feder.py:1672
+#: feder.py:1917
 msgid "Ctrl+Shift+I / T"
 msgstr ""
 
-#: feder.py:1673
+#: feder.py:1918
 msgid "Code block"
 msgstr ""
 
-#: feder.py:1673
+#: feder.py:1918
 msgid "Ctrl+Alt+C"
 msgstr ""
 
-#: feder.py:1673
+#: feder.py:1918
 msgid "Diagram (Mermaid)"
 msgstr ""
 
-#: feder.py:1673
+#: feder.py:1918
 msgid "Ctrl+Shift+M"
 msgstr ""
 
-#: feder.py:1674
+#: feder.py:1919
 msgid "Link"
 msgstr ""
 
-#: feder.py:1674
+#: feder.py:1919
 msgid "Ctrl+K"
 msgstr ""
 
-#: feder.py:1674
+#: feder.py:1919
 msgid "Heading 1 to 3"
 msgstr ""
 
-#: feder.py:1674
+#: feder.py:1919
 msgid "Ctrl+1 / 2 / 3"
 msgstr ""
 
-#: feder.py:1675
+#: feder.py:1920
 msgid "Ctrl+F"
 msgstr ""
 
-#: feder.py:1676
+#: feder.py:1920
+msgid "Ctrl+,"
+msgstr ""
+
+#: feder.py:1921
 msgid "Font larger / smaller / normal"
 msgstr ""
 
-#: feder.py:1676
+#: feder.py:1921
 msgid "Ctrl++ / Ctrl+- / Ctrl+0"
 msgstr ""
 
-#: feder.py:1681
+#: feder.py:1926
 msgid "Close"
 msgstr ""
 
-#: feder.py:1737
+#: feder.py:1997
 msgid ""
 "Write Markdown with live preview, focus and Hemingway mode. Export to HTML, "
 "Word, LibreOffice and PDF."
 msgstr ""
 
-#: feder.py:1739
+#: feder.py:1999
 msgid "translator-credits"
 msgstr ""
