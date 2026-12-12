@@ -313,6 +313,7 @@ Feder/
 ├── icons/hicolor/scalable/actions/   # eigene Symbolic-Icons
 ├── docs/screenshots/                 # Bilder für die READMEs (en, de)
 ├── CHANGELOG.md
+├── ROADMAP.md
 ├── LICENSE
 ├── README.md
 └── README.de.md
@@ -329,16 +330,9 @@ Feder/
 
 ## Roadmap
 
-Ideen für kommende Versionen, ohne Termine und ohne feste Reihenfolge:
+Als Nächstes: aufgeräumter Code und formatiertes Markdown direkt im Editor (1.4.0), eine Gliederung und Entwürfe für neue Dokumente (1.5.0), Rechtschreibprüfung und eigene Formatvorlagen für Word und ODT (1.6.0).
 
-- **Rechtschreibprüfung**
-- **Eigene Formatvorlagen** für den Export nach Word und ODT
-- **Entwürfe für neue Dokumente**: automatisches Speichern auch für noch nie gespeicherte Dokumente, sicher aufbewahrt bis zum ersten Speichern
-- **Gliederung**: eine Übersicht aller Überschriften zum Springen
-- **Cursorposition pro Datei**: Jede zuletzt geöffnete Datei öffnet sich dort, wo du aufgehört hast
-- **Liste leeren** bei „Zuletzt geöffnet“
-
-Vorschläge sind als [Issue](https://github.com/netlusche/Feder/issues) willkommen.
+Der ausführliche Plan mit Stand und offenen Fragen steht (auf Englisch) in [ROADMAP.md](ROADMAP.md). Vorschläge sind als [Issue](https://github.com/netlusche/Feder/issues) willkommen.
 
 ## Lizenz
 
